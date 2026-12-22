@@ -1,0 +1,42 @@
+name: CI test
+
+on:
+  push:
+    branches:
+      - "ci/test"
+# test for https://github.com/com-pas/compas-open-scd/actions/runs/51012991320/job/157493712802
+jobs:
+  build:
+    name: Build ${{ matrix.os }} - ${{ matrix.run }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
+        run: [1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with:
+          fetch-depth: 0
+          submodules: "true"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce #v6
+        with:
+          node-version: '24.x'
+
+      - name: Install dependencies
+        run: pnpm ci
+
+      - name: Build
+        run: pnpm run-script build
+
+      - name: Run tests with coverage
+        run: pnpm run-script test
